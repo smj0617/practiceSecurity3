@@ -1,8 +1,8 @@
-# praticeSecurity3 스프링부트 인증·인가 (35~52강)
+# practiceSecurity3 스프링부트 인증·인가 (35~52강)
 
 - 수업: https://www.slog.gg/p/14181
 - 참고 코드: [jhs512/p-14181-2](https://github.com/jhs512/p-14181-2)
-- 시작점: [praticeSecurity2](https://github.com/smj0617/praticeSecurity2)의 `016` 커밋 상태 (18~34강 결과)
+- 시작점: [practiceSecurity2](https://github.com/smj0617/practiceSecurity2)의 `016` 커밋 상태 (18~34강 결과)
 
 ## 실행 방법
 
@@ -142,7 +142,7 @@ rq : com.back.global.rq.Rq@1c8ecee2, req 필드 클래스 : jdk.proxy2.$Proxy167
 - **[64]** `checkActorCanModify`: "이 회원이 이 글을 수정해도 되는가"를 확인합니다. 매개변수 `actor`는 컨트롤러가 `rq.getActor()`로 찾은 **지금 요청한 회원**입니다. 돌려주는 값은 없습니다(`void`). 권한이 있으면 아무 일 없이 끝나고, 없으면 예외를 던집니다.
 - **[65]** 글 작성자(`author`, [26])와 요청한 회원이 다르면 권한이 없습니다. 같은 회원인지는 `BaseEntity.equals`가 **id로** 비교합니다.
   - 전에는 컨트롤러에서 `actor.equals(post.getAuthor())`였고, 이제는 글 안에서 `author.equals(actor)`로 순서가 바뀌었습니다. 둘 다 id 비교라 결과는 같습니다.
-  - `author`는 `LAZY`라서 Hibernate 프록시일 수 있습니다. 프록시에 `equals`를 부르면 진짜 `Member`에게 넘겨지고, praticeSecurity2의 010 커밋에서 고친 `equals`가 id를 비교하므로 맞게 동작합니다.
+  - `author`는 `LAZY`라서 Hibernate 프록시일 수 있습니다. 프록시에 `equals`를 부르면 진짜 `Member`에게 넘겨지고, practiceSecurity2의 010 커밋에서 고친 `equals`가 id를 비교하므로 맞게 동작합니다.
 - **[66]** 권한이 없으면 `ServiceException("403-1", …)`을 던집니다. `GlobalExceptionHandler`가 받아 **403 Forbidden**으로 응답합니다. 컨트롤러에서 던지던 것과 응답이 같습니다.
 - **[69]** `checkActorCanDelete`: 삭제 권한을 확인합니다.
 - **[70]** 비교 방법은 [65]와 같습니다.
@@ -381,7 +381,7 @@ ApiV1PostControllerTest > 글 작성, without authorization header FAILED
 17 tests completed, 1 failed
 ```
 
-- [186] 401과 [187] `401-1`은 **이미 통과**합니다. 인증 확인은 praticeSecurity2의 016 커밋부터 이미 제대로 동작하고 있었다는 뜻입니다.
+- [186] 401과 [187] `401-1`은 **이미 통과**합니다. 인증 확인은 practiceSecurity2의 016 커밋부터 이미 제대로 동작하고 있었다는 뜻입니다.
 - [188]의 메시지만 달라서 실패합니다. 다른 16개 테스트는 통과합니다.
 
 **결과 화면**: API 응답은 그대로이므로 **커밋 변경점**을 캡처했습니다.
@@ -424,7 +424,7 @@ ApiV1PostControllerTest > 글 작성, without authorization header FAILED
   - 전 메시지는 "무엇이 없는지"(기술적인 원인)를 말했고, 새 메시지는 "무엇을 하면 되는지"(사용자가 할 일)를 말합니다. 헤더가 없다는 건 사용자 입장에서 **아직 로그인하지 않았다**는 뜻이기 때문입니다.
   - 응답 코드가 그대로라서, 프런트엔드가 `401-1`로 분기하고 있었다면 고칠 것이 없습니다.
 - `401-2`(Bearer 형식이 아님), `401-3`(API 키가 틀림)은 그대로입니다. 이 둘은 로그인을 하긴 했는데 보낸 값이 잘못된 경우입니다.
-- `getActor()`는 글·댓글의 작성·수정·삭제 6곳에서 모두 쓰므로, 6곳 모두 헤더가 없으면 이 메시지가 나갑니다. 한 곳(`Rq`)만 고치면 되는 것이 praticeSecurity2의 016에서 인증 코드를 `Rq`로 모은 이득입니다.
+- `getActor()`는 글·댓글의 작성·수정·삭제 6곳에서 모두 쓰므로, 6곳 모두 헤더가 없으면 이 메시지가 나갑니다. 한 곳(`Rq`)만 고치면 되는 것이 practiceSecurity2의 016에서 인증 코드를 `Rq`로 모은 이득입니다.
 
 **테스트 결과**: `./gradlew test` 전체 통과 (17개, `글 작성, without authorization header` 포함)
 
@@ -884,7 +884,7 @@ ApiV1PostControllerTest > 글 작성, without authorization header FAILED
   - 인가(403) 체크는 없습니다. 자기 자신의 정보를 보는 것이라 **로그인만 했으면 누구나** 볼 수 있습니다.
 - **[103]** 성공 코드 `200-1`.
 - **[104]** `유저1님의 정보입니다.`처럼 이름(닉네임)을 넣은 메시지입니다.
-- **[105]** `MemberDto`(praticeSecurity2의 003에서 만든 응답용 DTO)로 바꿔 돌려줍니다. `id`, `createDate`, `modifyDate`, `name`만 나가고 `username`, `password`, `apiKey`는 **나가지 않습니다.**
+- **[105]** `MemberDto`(practiceSecurity2의 003에서 만든 응답용 DTO)로 바꿔 돌려줍니다. `id`, `createDate`, `modifyDate`, `name`만 나가고 `username`, `password`, `apiKey`는 **나가지 않습니다.**
 
 **② `ApiV1MemberControllerTest.java`**
 
